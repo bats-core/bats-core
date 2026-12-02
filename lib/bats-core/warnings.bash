@@ -41,4 +41,5 @@ BATS_WARNING_SHORT_DESCS=(
   "\`run\`'s command \`%s\` exited with code 127, indicating 'Command not found'. Use run's return code checks, e.g. \`run -127\`, to fix this message."
   "%s requires at least BATS_VERSION=%s. Use \`bats_require_minimum_version %s\` to fix this message."
   "\`setup_suite\` is visible to test file '%s', but was not executed. It belongs into 'setup_suite.bash' to be picked up automatically."
+  "Bash %s can continue after failed \`[[ ... ]]\` and \`(( ... ))\` assertions with \`set -e\`. Add \`|| false\` to standalone assertions or use Bash 4.1 or later."
 )

@@ -15,6 +15,7 @@ The format is based on [Keep a Changelog][kac] and this project adheres to
 
 * `--` option terminator to allow test paths starting with `-` (#867, #1251)
 * `$BATS_ALLOW_EMPTY_SUITE` environment variable as an alternative to `--allow-empty-suite`, which keeps test setups compatible with Bats versions before 1.14 that don't know the flag (#1240)
+* warn about failed double-bracket and arithmetic assertions when running tests on Bash older than 4.1 (#18, #1325)
 
 ### Fixed
 
