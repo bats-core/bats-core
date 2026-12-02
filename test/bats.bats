@@ -677,7 +677,7 @@ END_OF_ERR_MSG
 @test "test count validator catches mismatch and returns non zero" {
   # shellcheck source=lib/bats-core/validator.bash
   source "$BATS_ROOT/$BATS_LIBDIR/bats-core/validator.bash"
-  export -f bats_test_count_validator
+  export -f bats_test_count_validator bats_test_count_warning
   reentrant_run bash -c "echo $'1..1\n' | bats_test_count_validator"
   [[ $status -ne 0 ]]
 
@@ -686,6 +686,34 @@ END_OF_ERR_MSG
 
   reentrant_run bash -c "echo $'1..1\nok 1' | bats_test_count_validator"
   [[ $status -eq 0 ]]
+}
+
+@test "test count validator forwards output before the newline" {
+  # shellcheck source=lib/bats-core/validator.bash
+  source "$BATS_ROOT/$BATS_LIBDIR/bats-core/validator.bash"
+  local gate="$BATS_TEST_TMPDIR/continue"
+  local plan prompt rest status=0
+  {
+    IFS= read -r plan
+    IFS= read -r -n 8 -t 3 prompt || status=$?
+    : >"$gate"
+    rest=$(cat)
+  } < <(
+    {
+      printf '1..1\n# prompt'
+      local attempt=0
+      while [[ ! -e "$gate" ]] && ((attempt < 50)); do
+        sleep 0.1
+        ((++attempt))
+      done
+      printf ' ready\nok 1 example\n'
+    } | bats_test_count_validator
+  )
+
+  [[ "$status" -eq 0 ]]
+  [[ "$plan" == '1..1' ]]
+  [[ "$prompt" == '# prompt' ]]
+  [[ "$rest" == $' ready\nok 1 example' ]]
 }
 
 @test "running the same file twice runs its tests twice without errors" {
