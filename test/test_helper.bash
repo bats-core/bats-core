@@ -59,6 +59,10 @@ REENTRANT_RUN_PRESERVE+=(BATS_SAVED_PATH BATS_ROOT BATS_TEST_TAGS BATS_PARALLEL_
 # readonly variables cannot be unset before a reentrant run
 REENTRANT_RUN_PRESERVE+=(BATS_TEST_FILENAME BATS_TEST_FILE_NUMBER BATS_FILE_TMPDIR BATS_SUITE_TMPDIR)
 
+# Keep version-specific diagnostics out of unrelated output assertions.
+export BATS_NO_WARN_BASH_ERREXIT=${BATS_NO_WARN_BASH_ERREXIT-1}
+REENTRANT_RUN_PRESERVE+=(BATS_NO_WARN_BASH_ERREXIT)
+
 # call run with all BATS_* variables purged from the environment
 reentrant_run() { # <same args as run>
   # take up all args to run except the command,
