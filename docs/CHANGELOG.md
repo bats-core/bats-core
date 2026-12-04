@@ -39,6 +39,11 @@ The format is based on [Keep a Changelog][kac] and this project adheres to
 * parallel: claim semaphore slots with noclobber(#1279)
 * update Docker image with the latest `bats-assert` version 2.2.4 (#1302)
 
+### Documentation
+
+* explain that functions and variables `load`ed in `setup_file` or `setup_suite`
+  must be exported to be available in tests (#959)
+
 ### Changed
 
 * claim parallel semaphore slots atomically (#1259)
