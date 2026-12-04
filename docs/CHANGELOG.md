@@ -39,6 +39,11 @@ The format is based on [Keep a Changelog][kac] and this project adheres to
 * parallel: claim semaphore slots with noclobber(#1279)
 * update Docker image with the latest `bats-assert` version 2.2.4 (#1302)
 
+### Documentation
+
+* explain that tag comments don't apply to tests registered with
+  `bats_test_function`, which takes `--tags` instead (#1137)
+
 ### Changed
 
 * claim parallel semaphore slots atomically (#1259)
