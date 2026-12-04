@@ -61,6 +61,14 @@ the previously defined values:
 }
 ```
 
+Both directives are applied while Bats preprocesses `@test` blocks, so they do
+not affect tests registered with `bats_test_function` (described below). Pass
+the tags of those tests via its `--tags` option instead:
+
+```bash
+bats_test_function --tags bats:focus --description "focused" -- test_body
+```
+
 Tags are case sensitive and must only consist of alphanumeric characters and `_`,
  `-`, or `:`. They must not contain whitespaces!
 The colon is intended as a separator for (recursive) namespacing.
@@ -171,6 +179,9 @@ bats_test_function [--tags <tags>...] [--description <description>] -- [test com
   --tags <tags...>            comma separated list of tags to apply to the test
   --description <description> text to display as name in result output
 ```
+
+`# bats test_tags=` and `# bats file_tags=` comments do not apply to tests
+registered with `bats_test_function`, use `--tags` instead.
 
 ## `run`: Test other commands
 

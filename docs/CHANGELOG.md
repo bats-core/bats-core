@@ -45,6 +45,8 @@ The format is based on [Keep a Changelog][kac] and this project adheres to
 
 ### Documentation
 
+* explain that tag comments don't apply to tests registered with
+  `bats_test_function`, which takes `--tags` instead (#1137, #1327)
 * removed the FAQ's outdated claim that suite-wide setup functionality does not exist; it now points to `setup_suite` (#1213)
 
 ## [1.14.0] - 2026-07-21
