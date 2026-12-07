@@ -10,7 +10,7 @@ jobs:
         with:
           fetch-depth: 0
           persist-credentials: false
-      - uses: haiwei971-ui/ai-diff-audit@v1
+      - uses: haiwei971-ui/ai-diff-audit@b19fd97adf9263764c88573c0c22dd79922a2ceb # v1.6.2
         id: diff-audit
         with:
           base-ref: ${{ github.event.pull_request.base.sha }}
