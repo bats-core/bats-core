@@ -70,3 +70,25 @@ setup() {
   [ "${lines[1]}" == "ok 1 test" ]
   [ "${#lines[@]}" -eq 2 ]
 }
+
+@test "BW04 is printed once for a test run on Bash older than 4.1" {
+  local fixture="$FIXTURE_ROOT/../bats/passing.bats" expected=0
+  if ((BASH_VERSINFO[0] < 4 || (BASH_VERSINFO[0] == 4 && BASH_VERSINFO[1] == 0))); then
+    expected=1
+  fi
+
+  BATS_NO_WARN_BASH_ERREXIT=0 reentrant_run --separate-stderr -0 bats --tap "$fixture" "$fixture"
+  [ "${lines[0]}" = "1..2" ]
+  [ "${#lines[@]}" -eq 3 ]
+  [ "$(grep -c '^BW04:' <<<"$stderr")" -eq "$expected" ]
+}
+
+@test "BW04 honors the opt-out and is skipped when only counting tests" {
+  local fixture="$FIXTURE_ROOT/../bats/passing.bats"
+  BATS_NO_WARN_BASH_ERREXIT=1 reentrant_run --separate-stderr -0 bats --tap "$fixture"
+  [ -z "$stderr" ]
+
+  BATS_NO_WARN_BASH_ERREXIT=0 reentrant_run --separate-stderr -0 bats --count "$fixture"
+  [ "$output" = "1" ]
+  [ -z "$stderr" ]
+}
