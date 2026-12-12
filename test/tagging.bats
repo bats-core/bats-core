@@ -76,6 +76,82 @@ setup() {
   [ "${#lines[@]}" -eq 3 ]
 }
 
+run_tagged_suite_with_hooks() {
+  export TAG_FILTER_LOG="$BATS_TEST_TMPDIR/tag-filter-log"
+  reentrant_run -0 bats --formatter tap --setup-suite-file "$FIXTURE_ROOT/setup_tag_filter.bash" \
+    "$@" "$FIXTURE_ROOT/tagged.bats"
+}
+
+assert_suite_hook_matches() {
+  local expected=$*
+  [ "$(cat "$TAG_FILTER_LOG")" = "setup $expected"$'\n'"teardown $expected" ]
+}
+
+@test "bats_tags_allowed accepts each supplied tag set without a filter" {
+  run_tagged_suite_with_hooks
+  [ "$output" = $'1..5\nok 1 No tags\nok 2 Only file tags\nok 3 File and test tags\nok 4 File and other test tags\nok 5 Only test tags' ]
+  assert_suite_hook_matches untagged file file-and-test file-and-other test-only alternatives
+}
+
+@test "bats_tags_allowed matches only untagged tests with an empty filter" {
+  run_tagged_suite_with_hooks --filter-tags ''
+  [ "$output" = $'1..1\nok 1 No tags' ]
+  assert_suite_hook_matches untagged
+}
+
+@test "bats_tags_allowed shares the CLI tag filter semantics" {
+  run_tagged_suite_with_hooks --filter-tags ' file:tag:1 , ! test:tag:2 ' --filter-tags 'test:tag:3,!file:tag:1'
+  [ "$output" = $'1..3\nok 1 Only file tags\nok 2 File and test tags\nok 3 Only test tags' ]
+  assert_suite_hook_matches file file-and-test test-only alternatives
+}
+
+@test "bats_tags_allowed checks complete tag sets independently of the name filter" {
+  run_tagged_suite_with_hooks --filter-tags 'test:tag:1,file:tag:1' --filter-tags '' --filter '^No tags$'
+  [ "$output" = $'1..1\nok 1 No tags' ]
+  assert_suite_hook_matches untagged file-and-test
+}
+
+require_tag_collation_difference() {
+  if ! locale -a 2>/dev/null | grep -qi '^en_US\.utf-\?8$'; then
+    skip "en_US.UTF-8 locale is not available on this system"
+  fi
+  if ! LC_ALL=C bash -c '[[ Z < a ]]' || ! LC_ALL=en_US.UTF-8 bash -c '[[ a < Z ]]'; then
+    skip "Bash does not collate Z and a differently in C and en_US.UTF-8"
+  fi
+}
+
+run_tagged_suite_with_hook_state() {
+  export TAG_FILTER_LOG="$BATS_TEST_TMPDIR/tag-filter-log"
+  TAG_FILTER_HOOK_STATE="$1" TAG_FILTER_QUERY="$2" reentrant_run -0 bats --formatter tap \
+    --setup-suite-file "$FIXTURE_ROOT/setup_hook_state.bash" --filter-tags "$3" "$FIXTURE_ROOT/hook_state.bats"
+}
+
+@test "bats_tags_allowed uses startup collation after a hook changes its locale" {
+  require_tag_collation_difference
+  LC_ALL=C run_tagged_suite_with_hook_state locale 'Z,a' 'Z,a'
+  [ "$output" = $'1..1\nok 1 Mixed-case collation' ]
+  run -0 cat "$TAG_FILTER_LOG"
+  [ "$output" = 'allowed' ]
+}
+
+@test "bats_tags_allowed uses startup case matching after a hook enables nocasematch" {
+  LC_ALL=C run_tagged_suite_with_hook_state nocasematch 'linux,APP' 'linux,!app'
+  [ "$output" = $'1..1\nok 1 Case-sensitive negation' ]
+  run -0 cat "$TAG_FILTER_LOG"
+  [ "$output" = 'allowed' ]
+}
+
+@test "bats_tags_allowed uses startup collation after a hook enables compat40" {
+  require_tag_collation_difference
+  if ! LC_ALL=en_US.UTF-8 bash -c 'shopt -s compat40 && [[ Z < a ]]'; then
+    skip "Bash does not change collation under compat40"
+  fi
+  LC_ALL=en_US.UTF-8 run_tagged_suite_with_hook_state compat40 'Z,a' 'Z,a'
+  [ "$output" = $'1..1\nok 1 Mixed-case collation' ]
+  run -0 cat "$TAG_FILTER_LOG"
+  [ "$output" = 'allowed' ]
+}
+
 @test "BATS_TEST_TAGS are set correctly" {
   run -0 bats "$FIXTURE_ROOT/BATS_TEST_TAGS.bats"
 }
