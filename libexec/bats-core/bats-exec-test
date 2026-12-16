@@ -203,7 +203,13 @@ bats_exit_trap() {
     fi
     # Only copy if BATS_OUT exists (it may not exist if test produced no output)
     if [[ -f "$BATS_OUT" ]]; then
-      cp "$BATS_OUT" "$BATS_GATHER_TEST_OUTPUTS_IN/$BATS_SUITE_TEST_NUMBER$try_suffix-${BATS_TEST_DESCRIPTION//\//%2F}.log"
+      local gather_output_file="$BATS_GATHER_TEST_OUTPUTS_IN/$BATS_SUITE_TEST_NUMBER$try_suffix-${BATS_TEST_DESCRIPTION//\//%2F}.log"
+      if ! cp "$BATS_OUT" "$gather_output_file" 2>&5; then
+        printf "bats: failed to gather test output to '%s'\n" "$gather_output_file" >&5
+        if [[ -z "$should_retry" && "$status" -eq 0 ]]; then
+          status=1
+        fi
+      fi
     fi
   fi
   rm -f "$BATS_OUT"
@@ -375,6 +381,9 @@ trap bats_interrupt_trap INT
 source "$BATS_ROOT/$BATS_LIBDIR/bats-core/preprocessing.bash"
 
 exec 3<&1
+if [[ -n "$BATS_GATHER_TEST_OUTPUTS_IN" ]]; then
+  exec 5>&2
+fi
 BATS_OUT="$BATS_RUN_TMPDIR/test/$BATS_SUITE_TEST_NUMBER.out"
 
 bats_create_test_tmpdirs
