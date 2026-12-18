@@ -655,6 +655,54 @@ amount of time.
 **To prevent this from happening, close FD 3 explicitly when running any command
 that may launch long-running child processes**, e.g. `command_name 3>&-` .
 
+### Starting a background server from a helper
+
+A common pattern is starting a background server (such as `ncat`) in a helper
+function and capturing its PID with command substitution, e.g.
+`server_pid=$(start_server)`. Two distinct hangs can occur here, and you can
+tell them apart by where execution stops:
+
+- **If `server_pid=$(start_server)` stalls before the next line runs**, the
+  background server inherited the write end of the command substitution's
+  stdout pipe. Bash waits for EOF on that pipe even after the helper prints the
+  PID. Redirect the background server's stdout (and stdin/stderr), and send any
+  helper diagnostics to stderr (`>&2`) so the captured value contains only the
+  PID.
+- **If the test prints `ok` but Bats stays open**, the background server is
+  still holding the TAP pipe open through FD 3. Redirecting descriptors 0, 1,
+  and 2 (`</dev/null >/dev/null 2>&1`) leaves FD 3 open, and the output
+  pipeline needs EOF from every writer before Bats can finish.
+
+The following example uses `sleep 15` as a bounded stand-in for a server such
+as `ncat`. It closes FD 3 only on the background command so the test itself
+keeps its TAP output, captures the PID in the test, and stops the server in
+`teardown` whenever `server_pid` was set (even if an assertion fails):
+
+```bash
+start_server() {
+  # Replace `sleep 15` with your background server (for example, `ncat`).
+  # Send helper diagnostics to stderr (`>&2`) so stdout only carries the PID.
+  sleep 15 </dev/null >/dev/null 2>&1 3>&- &
+  printf '%s\n' "$!"
+}
+
+teardown() {
+  if [[ -n "${server_pid:-}" ]]; then
+    kill "$server_pid" 2>/dev/null || true
+  fi
+}
+
+@test "background server does not hang command substitution or Bats" {
+  server_pid=$(start_server)
+  kill -0 "$server_pid"
+}
+```
+
+If a background process may inherit additional non-standard file descriptors
+beyond FD 3, see [Background tasks prevent the test run from terminating when
+finished](gotchas.html#background-tasks-prevent-the-test-run-from-terminating-when-finished)
+in the Gotchas guide.
+
 ## Printing to the terminal
 
 Bats produces output compliant with [version 12 of the TAP protocol](https://testanything.org/tap-specification.html). The
