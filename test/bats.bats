@@ -688,6 +688,15 @@ END_OF_ERR_MSG
   [[ $status -eq 0 ]]
 }
 
+@test "test count validator appends warnings after redirected TAP output" {
+  # shellcheck source=lib/bats-core/validator.bash
+  source "$BATS_ROOT/$BATS_LIBDIR/bats-core/validator.bash"
+  local result="$BATS_TEST_TMPDIR/result.tap" status=0
+  printf '1..2\nok 1 example\n' | bats_test_count_validator >"$result" || status=$?
+  [[ "$status" -eq 1 ]]
+  [[ "$(<"$result")" == $'1..2\nok 1 example\n# bats warning: Executed 1 instead of expected 2 tests' ]]
+}
+
 @test "test count validator forwards output before the newline" {
   # shellcheck source=lib/bats-core/validator.bash
   source "$BATS_ROOT/$BATS_LIBDIR/bats-core/validator.bash"

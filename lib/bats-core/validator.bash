@@ -2,25 +2,18 @@
 
 bats_test_count_validator() {
   trap '' INT # continue forwarding
-  local warning status=0
-  # Give the formatter the original stream while the substitution collects
-  # the warning after the checker reaches EOF.
+  # Forward the stream immediately and wait for both processes. Append
+  # the warning after EOF, even when reopening FD 3 gives a new offset.
   {
-    # The checker inherits the command substitution's stdout.
-    # shellcheck disable=SC2327,SC2328
-    warning=$(tee >(bats_test_count_warning) >&3) || status=$?
+    tee -a /dev/fd/3 | bats_test_count_warning >>/dev/fd/3
   } 3>&1
-
-  if [[ -n "$warning" ]]; then
-    printf '%s\n' "$warning"
-    return 1
-  fi
-  return "$status"
 }
 
 bats_test_count_warning() {
   local header line separator='' header_pattern='[0-9]+\.\.[0-9]+'
   if ! IFS= read -r header; then
+    # A suite that fails during collection may only write to stderr.
+    [[ -n "$header" ]] || return 1
     separator=$'\n'
   fi
   if [[ ! "$header" =~ $header_pattern ]]; then
@@ -41,5 +34,6 @@ bats_test_count_warning() {
   fi
   if [[ "$actual_number_of_tests" != "$expected_number_of_tests" ]]; then
     printf '%s# bats warning: Executed %s instead of expected %s tests\n' "$separator" "$actual_number_of_tests" "$expected_number_of_tests"
+    return 1
   fi
 }
