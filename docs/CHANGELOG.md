@@ -46,6 +46,10 @@ The format is based on [Keep a Changelog][kac] and this project adheres to
 ### Documentation
 
 * removed the FAQ's outdated claim that suite-wide setup functionality does not exist; it now points to `setup_suite` (#1213)
+* explain how to avoid hangs when starting a background server from a helper:
+  redirect its stdin, stdout, and stderr (send diagnostics to stderr) so
+  command substitution can return the PID, and close FD 3 (`3>&-`) so the
+  server does not keep the TAP pipe open (#1035, #1334)
 
 ## [1.14.0] - 2026-07-21
 
