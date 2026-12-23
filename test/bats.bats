@@ -1274,6 +1274,68 @@ END_OF_ERR_MSG
   rm -rf "$relative_output_dir"
 }
 
+@test "--gather-test-outputs-in write failure does not prevent a scheduled retry" {
+  bats_require_minimum_version 1.5.0
+
+  local gather_dir="$BATS_TEST_TMPDIR/logs"
+  local test_file="$BATS_TEST_TMPDIR/retry_recover.bats"
+  cat >"$test_file" <<'BATS'
+BATS_TEST_RETRIES=1
+@test "retry after transient gather write failure" {
+  if (( BATS_TEST_TRY_NUMBER == 1 )); then
+    rmdir "$GATHER_DIR"
+    touch "$GATHER_DIR"
+    printf 'first attempt\n'
+    false
+  else
+    rm -f "$GATHER_DIR"
+    mkdir "$GATHER_DIR"
+    printf 'second attempt\n'
+  fi
+}
+BATS
+
+  # shellcheck disable=SC2030,SC2031
+  export GATHER_DIR="$gather_dir"
+  reentrant_run -0 --separate-stderr bats --tap --gather-test-outputs-in "$gather_dir" "$test_file"
+  [ "${lines[0]}" == '1..1' ]
+  [ "${lines[1]}" == 'ok 1 retry after transient gather write failure' ]
+  [ "${#lines[@]}" -eq 2 ]
+  [[ "$stderr" == *"bats: failed to gather test output to '$gather_dir/1-try1-retry after transient gather write failure.log'"* ]]
+
+  OUTPUT=$(<"$gather_dir/1-retry after transient gather write failure.log")
+  [ "$OUTPUT" == 'second attempt' ]
+}
+
+@test "--gather-test-outputs-in reports write failure on final attempt after retry" {
+  bats_require_minimum_version 1.5.0
+
+  local gather_dir="$BATS_TEST_TMPDIR/logs"
+  local test_file="$BATS_TEST_TMPDIR/retry_still_failing.bats"
+  cat >"$test_file" <<'BATS'
+BATS_TEST_RETRIES=1
+@test "retry with persistent gather write failure" {
+  if (( BATS_TEST_TRY_NUMBER == 1 )); then
+    rmdir "$GATHER_DIR"
+    touch "$GATHER_DIR"
+    printf 'first attempt\n'
+    false
+  else
+    printf 'second attempt\n'
+  fi
+}
+BATS
+
+  # shellcheck disable=SC2030,SC2031
+  export GATHER_DIR="$gather_dir"
+  reentrant_run -1 --separate-stderr bats --tap --gather-test-outputs-in "$gather_dir" "$test_file"
+  [ "${lines[0]}" == '1..1' ]
+  [ "${lines[1]}" == 'ok 1 retry with persistent gather write failure' ]
+  [ "${#lines[@]}" -eq 2 ]
+  [[ "$stderr" == *"bats: failed to gather test output to '$gather_dir/1-try1-retry with persistent gather write failure.log'"* ]]
+  [[ "$stderr" == *"bats: failed to gather test output to '$gather_dir/1-retry with persistent gather write failure.log'"* ]]
+}
+
 @test "Test with a name that is waaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaay too long" {
   skip "This test should only check if the long name chokes bats' internals during execution"
 }
