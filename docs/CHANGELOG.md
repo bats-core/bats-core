@@ -18,6 +18,7 @@ The format is based on [Keep a Changelog][kac] and this project adheres to
 
 ### Fixed
 
+* forward partial TAP output so prompts written to FD 3 are visible before the next newline (#1049, #1324)
 * update pre-commit hook and replace unmaintained one (#1306)
 * avoid false duplicate errors for dynamic tests with argument prefixes, and
   detect duplicates with non-space `IFS` separators (#1249)
