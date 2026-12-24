@@ -46,6 +46,8 @@ The format is based on [Keep a Changelog][kac] and this project adheres to
 ### Documentation
 
 * removed the FAQ's outdated claim that suite-wide setup functionality does not exist; it now points to `setup_suite` (#1213)
+* explain that functions and variables `load`ed in `setup_file` or `setup_suite`
+  must be exported to be available in tests (#959, #1326)
 
 ## [1.14.0] - 2026-07-21
 

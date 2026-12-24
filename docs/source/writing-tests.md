@@ -392,6 +392,21 @@ using the `declare` builtin restricts scope of a variable. Thus, since actual
 defined using `declare` will _not_ be made available to callers of `load` (unless `declare -g`
 is used).
 
+__Note:__ `setup_suite`, `setup_file` and each test run in separate processes
+(see the `setup` and `teardown` section below).
+Functions and variables that `load` defines in `setup_suite` or `setup_file`
+are therefore not available in the tests unless they are exported. Load
+helpers in `setup` (or at the top of the test file) instead, or export what the
+tests need:
+
+```bash
+setup_file() {
+    load test_helper.bash
+    export -f helper_function
+    export HELPER_VARIABLE
+}
+```
+
 ### `load` argument resolution
 
 `load` supports the following arguments:
@@ -499,8 +514,11 @@ environment, and clean up when you're done.
 
 You can also define `setup_file` and `teardown_file`, which will run once before
 the first test's `setup` and after the last test's `teardown` for the containing
-file. Variables that are exported in `setup_file` will be visible to all following
-functions (`setup`, the test itself, `teardown`, `teardown_file`).
+file. `setup_file` runs in a separate process from the tests, so only variables
+that are exported in `setup_file` will be visible to all following functions
+(`setup`, the test itself, `teardown`, `teardown_file`). The same applies to
+functions: a function defined in `setup_file`, for example by `load`ing a helper,
+is only available in the tests after `export -f`.
 
 Similarly, there is `setup_suite` (and `teardown_suite`) which run once before (and
 after) all tests of the test run.
