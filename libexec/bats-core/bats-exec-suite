@@ -10,6 +10,7 @@ BATS_ABORT_ON_FAILURE=
 bats_no_parallelize_across_files=${BATS_NO_PARALLELIZE_ACROSS_FILES-}
 bats_no_parallelize_within_files=
 filter_status=''
+bats_tag_filters=()
 gather_tests_flags=('--dummy-flag')
 flags=('--dummy-flag') # add a dummy flag to prevent unset variable errors on empty array expansion in old bash versions
 setup_suite_file=''
@@ -28,6 +29,26 @@ abort() {
 
 # shellcheck source=lib/bats-core/common.bash disable=SC2153
 source "$BATS_ROOT/$BATS_LIBDIR/bats-core/common.bash"
+
+# Tag comparisons in hooks must use the same settings as test discovery.
+bats_tag_filter_lang=${LANG-}
+bats_tag_filter_lc_all=${LC_ALL-}
+bats_tag_filter_lc_collate=${LC_COLLATE-}
+bats_tag_filter_lc_ctype=${LC_CTYPE-}
+bats_tag_filter_compat=${BASH_COMPAT-}
+bats_tag_filter_nocasematch=-u
+if shopt -q nocasematch; then
+  bats_tag_filter_nocasematch=-s
+fi
+
+bats_tag_filter_legacy_compat=()
+if ((BASH_VERSINFO[0] == 4 && BASH_VERSINFO[1] >= 1 && BASH_VERSINFO[1] <= 2)); then
+  # Before BASH_COMPAT, these options selected bytewise collation.
+  bats_tag_filter_legacy_compat=(-u compat31 compat32 compat40)
+  if shopt -q compat31 || shopt -q compat32 || shopt -q compat40; then
+    bats_tag_filter_legacy_compat=(-s compat40)
+  fi
+fi
 
 while [[ "$#" -ne 0 ]]; do
   case "$1" in
@@ -70,6 +91,7 @@ while [[ "$#" -ne 0 ]]; do
     ;;
   --filter-tags)
     shift
+    bats_append_tag_filter "$1"
     gather_tests_flags+=("--filter-tags" "$1")
     ;;
   --negative-filter)
@@ -283,6 +305,31 @@ bats_teardown_suite_trap() {
 teardown_suite() {
   :
 }
+
+# shellcheck disable=SC2329 # called from suite hooks
+bats_tags_allowed() (
+  LANG=$bats_tag_filter_lang
+  LC_COLLATE=$bats_tag_filter_lc_collate
+  LC_CTYPE=$bats_tag_filter_lc_ctype
+  LC_ALL=$bats_tag_filter_lc_all
+  shopt "$bats_tag_filter_nocasematch" nocasematch
+  if ((${#bats_tag_filter_legacy_compat[@]} > 0)); then
+    shopt "${bats_tag_filter_legacy_compat[@]}"
+  else
+    BASH_COMPAT=$bats_tag_filter_compat
+  fi
+
+  local tag_set
+  # shellcheck disable=SC2034 # used indirectly by the tag helpers
+  local query_tags=()
+  for tag_set in "$@"; do
+    bats_parse_tag_list query_tags "$tag_set" || true
+    if bats_tags_match_filters query_tags; then
+      return 0
+    fi
+  done
+  return 1
+)
 
 trap bats_teardown_suite_trap EXIT
 

@@ -104,6 +104,29 @@ Execute only tests that (have tag a, but not tag b) or (have tag b and c).
 
 An empty tag list matches tests without tags.
 
+#### Querying tag filters in suite hooks
+
+In `setup_suite` and `teardown_suite`, use `bats_tags_allowed` to check whether
+at least one supplied tag set matches the active `--filter-tags` options.
+Pass each set as a separate comma-separated argument containing all the tags
+of a test, including its file-level tags. Pass `''` for an untagged test.
+Without `--filter-tags`, every supplied set matches. Calling the function
+with zero arguments returns failure. The result depends only on tag filters.
+Name, focus, and previous-status filters can further affect which tests run.
+Tag comparisons use the locale and matching settings from the start of the suite.
+
+For example, if tests that need network setup have the file tag `network`
+and the test tag `linux` or `macos`, check both complete sets in
+`setup_suite.bash`:
+
+```bash
+setup_suite() {
+  if bats_tags_allowed 'network,linux' 'network,macos'; then
+    prepare_network_resources
+  fi
+}
+```
+
 ## Comment syntax
 
 External tools (like `shellcheck`, `shfmt`, and various IDE's) may not support

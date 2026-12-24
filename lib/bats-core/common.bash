@@ -214,6 +214,62 @@ bats_trim() {                                            # <output-variable> <st
   eval "$1=\$bats_trim_trimmed"
 }
 
+bats_parse_tag_list() { # <output-array> <comma-separated tags>
+  local parsed_tags=() i
+  IFS=, read -ra parsed_tags <<<"$2" || true
+  if ((${#parsed_tags[@]} == 0)); then
+    bats_sort "$1"
+    return 1 # no tag fields were read
+  fi
+  for ((i = 0; i < ${#parsed_tags[@]}; ++i)); do
+    bats_trim "parsed_tags[$i]" "${parsed_tags[$i]}"
+  done
+  bats_sort "$1" "${parsed_tags[@]}"
+}
+
+bats_append_tag_filter() { # <comma-separated filter tags>
+  local IFS=,
+  local sorted_filter_tags=()
+  if bats_parse_tag_list sorted_filter_tags "$1"; then
+    bats_tag_filters+=("${sorted_filter_tags[*]}")
+  else
+    bats_tag_filters+=("")
+  fi
+}
+
+bats_tags_match_filters() { # <sorted tags array>
+  local tags_array=$1 filter_group filter_tag
+  if ((${#bats_tag_filters[@]} == 0)); then
+    return 0
+  fi
+
+  for filter_group in "${bats_tag_filters[@]}"; do
+    if [[ -z "$filter_group" ]]; then
+      # An empty filter group matches only untagged tests.
+      if eval "(( \${#${tags_array}[@]} == 0 ))"; then
+        return 0
+      fi
+      continue
+    fi
+
+    local filter_tags=() positive_filter_tags=() negative_filter_tags=()
+    IFS=, read -ra filter_tags <<<"$filter_group" || true
+    for filter_tag in "${filter_tags[@]}"; do
+      if [[ $filter_tag == !* ]]; then
+        bats_trim filter_tag "${filter_tag#!}"
+        negative_filter_tags+=("$filter_tag")
+      else
+        positive_filter_tags+=("$filter_tag")
+      fi
+    done
+    if bats_append_arrays_as_args positive_filter_tags -- bats_all_in "$tags_array" &&
+      ! bats_append_arrays_as_args negative_filter_tags -- bats_any_in "$tags_array"; then
+      return 0
+    fi
+  done
+  return 1
+}
+
 # a helper function to work around unbound variable errors with ${arr[@]} on Bash 3
 bats_append_arrays_as_args() { # <array...> -- <command ...>
   local -a trailing_args=()
