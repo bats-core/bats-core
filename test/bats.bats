@@ -1245,6 +1245,46 @@ END_OF_ERR_MSG
   [ "$(find "$OUTPUT_DIR" -type f | wc -l)" -eq 1 ]
 }
 
+@test "--gather-test-outputs-in preserves retries after a failed log write" {
+  bats_require_minimum_version 1.5.0
+  local fixture="$BATS_TEST_TMPDIR/retry_capture.bats"
+  export GATHER_DIR="$BATS_TEST_TMPDIR/logs"
+  cat >"$fixture" <<'BATS'
+BATS_TEST_RETRIES=1
+@test "retry saves the log" {
+  if ((BATS_TEST_TRY_NUMBER == 1)); then
+    rmdir "$GATHER_DIR"
+    touch "$GATHER_DIR"
+    false
+  else
+    rm "$GATHER_DIR"
+    mkdir "$GATHER_DIR"
+    echo "retried output"
+  fi
+}
+BATS
+
+  reentrant_run -0 bats --gather-test-outputs-in "$GATHER_DIR" "$fixture"
+  [ "$(<"$GATHER_DIR/1-retry saves the log.log")" == "retried output" ]
+}
+
+@test "--gather-test-outputs-in fails when an output file cannot be written" {
+  bats_require_minimum_version 1.5.0
+  local fixture="$BATS_TEST_TMPDIR/output_capture.bats"
+  export GATHER_DIR="$BATS_TEST_TMPDIR/logs"
+  cat >"$fixture" <<'BATS'
+@test "passing test" {
+  rmdir "$GATHER_DIR"
+  touch "$GATHER_DIR"
+  echo "test output"
+}
+BATS
+
+  reentrant_run -1 bats --gather-test-outputs-in "$GATHER_DIR" "$fixture"
+  [[ "$output" == *"ok 1 passing test"* ]]
+  [[ "$output" == *"Could not save test output"* ]]
+}
+
 @test "--gather-test-output-in works with slashes in test names" {
   local OUTPUT_DIR="$BATS_TEST_TMPDIR/logs"
   bats_require_minimum_version 1.5.0

@@ -203,7 +203,12 @@ bats_exit_trap() {
     fi
     # Only copy if BATS_OUT exists (it may not exist if test produced no output)
     if [[ -f "$BATS_OUT" ]]; then
-      cp "$BATS_OUT" "$BATS_GATHER_TEST_OUTPUTS_IN/$BATS_SUITE_TEST_NUMBER$try_suffix-${BATS_TEST_DESCRIPTION//\//%2F}.log"
+      if ! cp "$BATS_OUT" "$BATS_GATHER_TEST_OUTPUTS_IN/$BATS_SUITE_TEST_NUMBER$try_suffix-${BATS_TEST_DESCRIPTION//\//%2F}.log"; then
+        printf 'bats: Could not save test output for test %d\n' "$BATS_SUITE_TEST_NUMBER" >&2
+        if [[ -z "$should_retry" ]]; then
+          status=1
+        fi
+      fi
     fi
   fi
   rm -f "$BATS_OUT"
