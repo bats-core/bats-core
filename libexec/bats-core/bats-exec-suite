@@ -214,13 +214,17 @@ fi
 # Thus, it suffices to bats-exec-file it once to run all repeated tests on it.
 IFS=$'\n' read -d '' -r -a BATS_UNIQUE_TEST_FILENAMES < <(printf "%s\n" "$@" | nl | sort -k 2 | uniq -f 1 | sort -n | cut -f 2-) || true
 
-# shellcheck source=lib/bats-core/tracing.bash
-source "$BATS_ROOT/$BATS_LIBDIR/bats-core/tracing.bash"
+# shellcheck source=lib/bats-core/warnings.bash
+source "$BATS_ROOT/$BATS_LIBDIR/bats-core/warnings.bash"
 bats_setup_tracing
 
 trap bats_suite_exit_trap EXIT
 
 exec 3<&1
+if ((BASH_VERSINFO[0] < 4 || (BASH_VERSINFO[0] == 4 && BASH_VERSINFO[1] == 0))) &&
+  [[ ${BATS_NO_WARN_BASH_ERREXIT:-} != 1 ]]; then
+  bats_generate_warning 4 --no-stacktrace "$BASH_VERSION"
+fi
 
 # shellcheck disable=SC2317,SC2329
 bats_suite_exit_trap() {

@@ -1,0 +1,10 @@
+BW04 warns about ``set -e`` on old Bash
+=======================================
+
+Bash 3.2 and 4.0 can continue after a failing standalone ``[[ ... ]]`` or
+``(( ... ))`` expression even with ``set -e``. If a later command succeeds,
+Bats can report the test as passing.
+
+Run Bats with Bash 4.1 or newer, or make the failure explicit with a form such
+as ``[[ "$actual" = "$expected" ]] || false``. If your tests already handle
+this behavior, set ``BATS_NO_WARN_BASH_ERREXIT=1`` to suppress the warning.
