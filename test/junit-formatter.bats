@@ -200,3 +200,22 @@ TESTSUITES_REGEX="<testsuites time=\"$FLOAT_REGEX\">"
   [[ "${lines[3]}" == '    <testcase classname="setup_suite" '*'>' ]]
   [[ "${lines[5]}" == *'call-to-undefined-command'* ]]
 }
+
+@test "junit report is complete when a test prints bytes that are not valid UTF-8" {
+  # Only the tr of macOS rejects such bytes, and only in a UTF-8 locale.
+  if ! locale -a 2>/dev/null | grep -qi '^en_US\.utf-\?8$'; then
+    skip "en_US.UTF-8 locale is not available on this system"
+  fi
+
+  bats_require_minimum_version 1.5.0
+  local stderr='' # silence shellcheck
+  # shellcheck disable=SC2030,SC2031
+  REENTRANT_RUN_PRESERVE+=(LC_ALL)
+  LC_ALL=en_US.UTF-8 reentrant_run -1 --separate-stderr bats --formatter junit "$FIXTURE_ROOT/invalid_utf8.bats"
+
+  [ "$stderr" == "" ]
+  [[ "${lines[2]}" == '<testsuite name="invalid_utf8.bats" tests="2" failures="1" '*'>' ]]
+  [[ "${lines[6]}" == $'before \xff after</failure>' ]]
+  [[ "${lines[8]}" == '    <testcase classname="invalid_utf8.bats" name="passing test after it" '*'/>' ]]
+  [[ "${lines[10]}" == '</testsuites>' ]]
+}
