@@ -290,4 +290,5 @@ main() {
 
 # [\x00-\x08\x0B\x0C\x0E-\x1F] can't use $'\x00' as this terminates the string early
 BATS_JUNIT_FORMATTER_DELETE_CHARS_DEFAULT='\000'$'\x01\x02\x03\x04\x05\x06\x07\x08\x0B\x0C\x0E\x0F\x10\x11\x12\x13\x14\x15\x16\x17\x18\x19\x1A\x1B\x1C\x1D\x1E\x1F'
-main "$@" | tr -d "${BATS_JUNIT_FORMATTER_DELETE_CHARS-$BATS_JUNIT_FORMATTER_DELETE_CHARS_DEFAULT}"
+# In a UTF-8 locale, the tr of macOS stops at the first byte that is not valid UTF-8, which cuts off the report.
+main "$@" | LC_ALL=C tr -d "${BATS_JUNIT_FORMATTER_DELETE_CHARS-$BATS_JUNIT_FORMATTER_DELETE_CHARS_DEFAULT}"
