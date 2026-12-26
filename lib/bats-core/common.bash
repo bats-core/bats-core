@@ -24,7 +24,7 @@ bats_quote_code() { # <var> <code>
 }
 
 bats_check_valid_version() {
-  if [[ ! $1 =~ [0-9]+.[0-9]+.[0-9]+ ]]; then
+  if [[ ! $1 =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]]; then
     printf "ERROR: version '%s' must be of format <major>.<minor>.<patch>!\n" "$1" >&2
     exit 1
   fi
@@ -41,9 +41,9 @@ bats_version_lt() { # <version1> <version2>
 
   local -i i
   for i in {0..2}; do
-    if ((version1_parts[i] < version2_parts[i])); then
+    if ((10#${version1_parts[i]} < 10#${version2_parts[i]})); then
       return 0
-    elif ((version1_parts[i] > version2_parts[i])); then
+    elif ((10#${version1_parts[i]} > 10#${version2_parts[i]})); then
       return 1
     fi
   done

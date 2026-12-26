@@ -21,6 +21,18 @@
   run -1 bats_version_lt 1.0.1 1.0.0
 
   run -2 bats_version_lt 1.0.0 1.0.0
+
+  # leading zeros are decimal, not octal
+  run -0 bats_version_lt 1.08.0 1.9.0
+  run -1 bats_version_lt 1.9.0 1.08.0
+  run -1 bats_version_lt 1.010.0 1.9.0
+  run -2 bats_version_lt 01.02.03 1.2.3
+
+  run ! bats_version_lt 1.2.3.4 1.2.3
+  [ "$output" = "ERROR: version '1.2.3.4' must be of format <major>.<minor>.<patch>!" ]
+
+  run ! bats_version_lt v1.2.3 1.2.3
+  [ "$output" = "ERROR: version 'v1.2.3' must be of format <major>.<minor>.<patch>!" ]
 }
 
 @test bats_require_minimum_version {
