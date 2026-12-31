@@ -99,6 +99,40 @@ TESTSUITES_REGEX="<testsuites time=\"$FLOAT_REGEX\">"
   [[ "${lines[5]}" == *"<testsuite name=\"second/file1.bats\""* ]]
 }
 
+@test "junit formatter: multiple input directories use the working directory for suite and class names" {
+  cd "$FIXTURE_ROOT/duplicate"
+  reentrant_run bats --formatter junit first second
+  [ "$status" -eq 0 ]
+
+  [[ "${lines[2]}" == '<testsuite name="first/file1.bats" '* ]]
+  [[ "${lines[3]}" == '    <testcase classname="first/file1.bats" '* ]]
+  [[ "${lines[5]}" == '<testsuite name="second/file1.bats" '* ]]
+  [[ "${lines[6]}" == '    <testcase classname="second/file1.bats" '* ]]
+}
+
+@test "junit report: reversing explicit test files preserves suite names" {
+  cd "$FIXTURE_ROOT/duplicate"
+  reentrant_run bats --report-formatter junit -o "$BATS_TEST_TMPDIR" second/file1.bats first/file1.bats
+  [ "$status" -eq 0 ]
+  run cat "$BATS_TEST_TMPDIR/report.xml"
+  [ "$status" -eq 0 ]
+
+  [[ "${lines[2]}" == '<testsuite name="second/file1.bats" '* ]]
+  [[ "${lines[5]}" == '<testsuite name="first/file1.bats" '* ]]
+}
+
+@test "junit formatter: multiple inputs retain paths outside the working directory" {
+  mkdir -p "$BATS_TEST_TMPDIR/work[1]/inside" "$BATS_TEST_TMPDIR/work1/outside"
+  cp "$FIXTURE_ROOT/duplicate/first/file1.bats" "$BATS_TEST_TMPDIR/work[1]/inside/"
+  cp "$FIXTURE_ROOT/duplicate/second/file1.bats" "$BATS_TEST_TMPDIR/work1/outside/"
+  cd "$BATS_TEST_TMPDIR/work[1]"
+  reentrant_run bats --formatter junit inside ../work1/outside
+  [ "$status" -eq 0 ]
+
+  [[ "${lines[2]}" == '<testsuite name="inside/file1.bats" '* ]]
+  [[ "${lines[5]}" == '<testsuite name="'"$BATS_TEST_TMPDIR"'/work1/outside/file1.bats" '* ]]
+}
+
 @test "junit formatter as report formatter creates report.xml" {
   cd "$BATS_TEST_TMPDIR" # don't litter sources with output files
   reentrant_run bats --report-formatter junit "$FIXTURE_ROOT/suite/"
