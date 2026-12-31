@@ -1,6 +1,6 @@
 .\" generated with Ronn-NG/v0.10.1
 .\" http://github.com/apjanke/ronn-ng/tree/0.10.1
-.TH "BATS" "1" "July 2026" "bats-core" "Bash Automated Testing System"
+.TH "BATS" "1" "December 2026" "bats-core" "Bash Automated Testing System"
 .SH "NAME"
 \fBbats\fR \- Bash Automated Testing System
 .SH "SYNOPSIS"
@@ -82,7 +82,7 @@ custom: provide your own via defining bats_format_file_line_reference_custom wit
 .IP "\(bu" 4
 \fB\-\-no\-parallelize\-across\-files\fR: Serialize test file execution instead of running them in parallel (requires \-\-jobs >1)
 .IP "\(bu" 4
-\fB\-\-no\-parallelize\-within\-files\fR: Serialize test execution within files instead of running them in parallel (requires \-\-jobs >1)
+\fB\-\-no\-parallelize\-within\-files\fR: Serialize test execution within files instead of running them in parallel (requires \-\-jobs >1)\. Can also be set for a single file via \fBexport BATS_NO_PARALLELIZE_WITHIN_FILE=true\fR in \fBsetup_file()\fR or outside any function\.
 .IP "\(bu" 4
 \fB\-\-parallel\-binary\-name <name>\fR: Name of parallel binary
 .IP "\(bu" 4

@@ -1,6 +1,6 @@
 .\" generated with Ronn-NG/v0.10.1
 .\" http://github.com/apjanke/ronn-ng/tree/0.10.1
-.TH "BATS" "7" "July 2026" "bats-core" "Bash Automated Testing System"
+.TH "BATS" "7" "December 2026" "bats-core" "Bash Automated Testing System"
 .SH "NAME"
 \fBbats\fR \- Bats test file format
 .SH "DESCRIPTION"
@@ -259,6 +259,8 @@ You can define special \fBsetup\fR and \fBteardown\fR functions which run before
 You can include code in your test file outside of \fB@test\fR functions\. For example, this may be useful if you want to check for dependencies and fail immediately if they're not present\. However, any output that you print in code outside of \fB@test\fR, \fBsetup\fR or \fBteardown\fR functions must be redirected to \fBstderr\fR (\fB>&2\fR)\. Otherwise, the output may cause Bats to fail by polluting the TAP stream on \fBstdout\fR\.
 .SH "SPECIAL VARIABLES"
 There are several global variables you can use to introspect on Bats tests:
+.IP "\(bu" 4
+\fB$BATS_RUN_COMMAND\fR is the command most recently executed via \fBrun\fR\.
 .IP "\(bu" 4
 \fB$BATS_TEST_FILENAME\fR is the fully expanded path to the Bats test file\.
 .IP "\(bu" 4

@@ -358,6 +358,7 @@ SPECIAL VARIABLES
 There are several global variables you can use to introspect on Bats
 tests:
 
+* `$BATS_RUN_COMMAND` is the command most recently executed via `run`.
 * `$BATS_TEST_FILENAME` is the fully expanded path to the Bats test
 file.
 * `$BATS_TEST_DIRNAME` is the directory in which the Bats test file is

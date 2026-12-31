@@ -46,6 +46,7 @@ The format is based on [Keep a Changelog][kac] and this project adheres to
 ### Documentation
 
 * removed the FAQ's outdated claim that suite-wide setup functionality does not exist; it now points to `setup_suite` (#1213)
+* document `$BATS_RUN_COMMAND` and `$BATS_NO_PARALLELIZE_WITHIN_FILE` in the man pages
 
 ## [1.14.0] - 2026-07-21
 
