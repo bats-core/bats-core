@@ -126,7 +126,9 @@ OPTIONS
   * `--no-parallelize-across-files`:
     Serialize test file execution instead of running them in parallel (requires --jobs >1)
   * `--no-parallelize-within-files`:
-    Serialize test execution within files instead of running them in parallel (requires --jobs >1)
+    Serialize test execution within files instead of running them in parallel (requires --jobs >1).
+    Can also be set for a single file via `export BATS_NO_PARALLELIZE_WITHIN_FILE=true`
+    in `setup_file()` or outside any function.
   * `--parallel-binary-name <name>`:
     Name of parallel binary
   * `--report-formatter <type>`:
