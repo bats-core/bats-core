@@ -240,6 +240,11 @@ bats_tap_stream_suite() { # <file name>
   flush_log
   suite_buffer finish_file
   init_file
+  if [[ -z "$BASE_PATH" ]]; then
+    local cwd="${BATS_CWD:-$PWD}"
+    class="${1#"${cwd%/}/"}"
+    return
+  fi
   class="${1/$BASE_PATH/}"
 }
 
@@ -266,7 +271,7 @@ main() {
             test_exec_time=0 \
             suite_test_exec_time=0 
 
-  local BASE_PATH=.
+  local BASE_PATH=
 
   while [[ "$#" -ne 0 ]]; do
     case "$1" in
