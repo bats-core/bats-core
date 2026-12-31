@@ -384,13 +384,17 @@ if [[ -n "$report_formatter" && "$report_formatter" != "tap" ]]; then
   flags+=('-x')
 fi
 
-if [[ "$formatter" == "junit" ]]; then
+if [[ "$formatter" == "junit" || "$report_formatter" == "junit" ]]; then
   flags+=('-T')
-  formatter_flags+=('--base-path' "${arguments[0]}")
-fi
-if [[ "$report_formatter" == "junit" ]]; then
-  flags+=('-T')
-  report_formatter_flags+=('--base-path' "${arguments[0]}")
+  # A single input supplies a suite root. Multiple inputs share the invocation directory.
+  if [[ ${#arguments[@]} -eq 1 ]]; then
+    if [[ "$formatter" == "junit" ]]; then
+      formatter_flags+=('--base-path' "${arguments[0]}")
+    fi
+    if [[ "$report_formatter" == "junit" ]]; then
+      report_formatter_flags+=('--base-path' "${arguments[0]}")
+    fi
+  fi
 fi
 
 if [[ "$formatter" == "pretty" ]]; then
