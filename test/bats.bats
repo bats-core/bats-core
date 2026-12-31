@@ -1371,7 +1371,7 @@ END_OF_ERR_MSG
 
   # get the bash baseline
   # add variables that should be ignored like PIPESTATUS here
-  BASH_DECLARED_VARIABLES=$(env -i PIPESTATUS= "$BASH" -c "declare -p")
+  BASH_DECLARED_VARIABLES=$(env -i PIPESTATUS= __CF_USER_TEXT_ENCODING= "$BASH" -c "declare -p")
   local BATS_DECLARED_VARIABLES_FILE="${BATS_TEST_TMPDIR}/variables.log"
   bats_require_minimum_version 1.5.0
   # now capture bats @test environment
