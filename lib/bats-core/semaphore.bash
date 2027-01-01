@@ -46,7 +46,7 @@ bats_semaphore_acquire_slot() {
   mkdir -p "$BATS_SEMAPHORE_DIR"
   local slot
   while true; do
-    for ((slot = 0; slot < BATS_SEMAPHORE_NUMBER_OF_SLOTS; ++slot)); do
+    for ((slot = 0; BATS_SEMAPHORE_NUMBER_OF_SLOTS == 0 || slot < BATS_SEMAPHORE_NUMBER_OF_SLOTS; ++slot)); do
       # Bash noclobber creates the file with O_CREAT|O_EXCL, so only one
       # process can successfully claim a given slot.
       if (set -C; : > "$BATS_SEMAPHORE_DIR/slot-$slot") 2>/dev/null; then

@@ -65,16 +65,16 @@ HELP_TEXT_HEADER
                             Gather the output of failing *and* passing tests
                             as files in directory (if existing, must be empty)
   -h, --help                Display this help message
-  -j, --jobs <jobs>         Number of parallel jobs (requires GNU parallel or shenwei356/rush)
+  -j, --jobs <jobs>         Number of parallel jobs, or 0 for unlimited (requires GNU parallel or shenwei356/rush)
   --parallel-binary-name    Name of parallel binary
   --no-tempdir-cleanup      Preserve test output temporary directory
   --errexit                 Enable errexit (set -e) for commands run in `run`
   --no-parallelize-across-files
                             Serialize test file execution instead of running
-                            them in parallel (requires --jobs >1)
+                            them in parallel (requires --jobs 0 or >1)
   --no-parallelize-within-files
                             Serialize test execution within files instead of
-                            running them in parallel (requires --jobs >1)
+                            running them in parallel (requires --jobs 0 or >1)
   --report-formatter <type> Switch between reporters (same options as --formatter)
   -o, --output <dir>        Directory to write report files (must exist)
   -p, --pretty              Shorthand for "--formatter pretty"

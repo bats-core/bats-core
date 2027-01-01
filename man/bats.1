@@ -74,15 +74,15 @@ custom: provide your own via defining bats_format_file_line_reference_custom wit
 .IP "\(bu" 4
 \fB\-h\fR, \fB\-\-help\fR: Display this help message
 .IP "\(bu" 4
-\fB\-j\fR, \fB\-\-jobs <jobs>\fR: Number of parallel jobs (requires GNU parallel)
+\fB\-j\fR, \fB\-\-jobs <jobs>\fR: Number of parallel jobs, or 0 for unlimited (requires GNU parallel)
 .IP "\(bu" 4
 \fB\-\-negative\-filter <regex>\fR: Only run tests that do not match the regular expression
 .IP "\(bu" 4
 \fB\-\-no\-tempdir\-cleanup\fR: Preserve test output temporary directory
 .IP "\(bu" 4
-\fB\-\-no\-parallelize\-across\-files\fR: Serialize test file execution instead of running them in parallel (requires \-\-jobs >1)
+\fB\-\-no\-parallelize\-across\-files\fR: Serialize test file execution instead of running them in parallel (requires \-\-jobs 0 or >1)
 .IP "\(bu" 4
-\fB\-\-no\-parallelize\-within\-files\fR: Serialize test execution within files instead of running them in parallel (requires \-\-jobs >1)
+\fB\-\-no\-parallelize\-within\-files\fR: Serialize test execution within files instead of running them in parallel (requires \-\-jobs 0 or >1)
 .IP "\(bu" 4
 \fB\-\-parallel\-binary\-name <name>\fR: Name of parallel binary
 .IP "\(bu" 4

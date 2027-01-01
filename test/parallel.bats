@@ -6,7 +6,7 @@ load test_helper
 fixtures parallel
 
 # shellcheck disable=SC2034
-BATS_TEST_TIMEOUT=10 # only intended for the "short form ..."" test
+BATS_TEST_TIMEOUT=10
 
 setup() {
   (type -p "${BATS_PARALLEL_BINARY_NAME:-"parallel"}" &>/dev/null && "${BATS_PARALLEL_BINARY_NAME:-"parallel"}" --version &>/dev/null) || skip "--jobs requires GNU parallel"
@@ -57,6 +57,23 @@ check_parallel_tests() { # <expected maximum parallelity>
   done
 
   check_parallel_tests $PARALLELITY
+}
+
+@test "--jobs 0 allows tests in one file to overlap" {
+  export FILE_MARKER="$BATS_TEST_TMPDIR/marker" PARALLELITY=2
+  reentrant_run -0 bats --jobs 0 --no-parallelize-across-files --filter 'slow test [12]' "$FIXTURE_ROOT/parallel.bats"
+
+  [[ "$output" == $'1..2\nok 1 slow test 1\nok 2 slow test 2' ]]
+  check_parallel_tests 2
+}
+
+@test "-j 0 allows two files to overlap" {
+  unset BATS_NO_PARALLELIZE_ACROSS_FILES
+  export FILE_MARKER="$BATS_TEST_TMPDIR/marker" PARALLELITY=2
+  reentrant_run -0 bats -j 0 --no-parallelize-within-files --filter 'slow test 1' "$FIXTURE_ROOT"/suite/parallel{1,2}.bats
+
+  [[ "$output" == $'1..2\nok 1 slow test 1\nok 2 slow test 1' ]]
+  check_parallel_tests 2
 }
 
 @test "parallel can preserve environment variables" {

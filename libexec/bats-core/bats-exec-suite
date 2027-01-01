@@ -162,12 +162,12 @@ if [[ -n "$count_only_flag" ]]; then
   exit 0
 fi
 
-if [[ -n "$bats_no_parallelize_across_files" ]] && [[ ! "$num_jobs" -gt 1 ]]; then
-  abort "The flag --no-parallelize-across-files requires at least --jobs 2"
+if [[ -n "$bats_no_parallelize_across_files" ]] && [[ "$num_jobs" != 0 && "$num_jobs" -le 1 ]]; then
+  abort "The flag --no-parallelize-across-files requires --jobs 0 or at least --jobs 2"
 fi
 
-if [[ -n "$bats_no_parallelize_within_files" ]] && [[ ! "$num_jobs" -gt 1 ]]; then
-  abort "The flag --no-parallelize-across-files requires at least --jobs 2"
+if [[ -n "$bats_no_parallelize_within_files" ]] && [[ "$num_jobs" != 0 && "$num_jobs" -le 1 ]]; then
+  abort "The flag --no-parallelize-within-files requires --jobs 0 or at least --jobs 2"
 fi
 
 # only abort on the lowest levels
@@ -315,8 +315,12 @@ else
   BATS_SETUP_SUITE_COMPLETED=1
 fi
 
-if [[ "$num_jobs" -gt 1 ]] && [[ -z "$bats_no_parallelize_across_files" ]]; then
-  parallel_flags=(--keep-order --jobs "$num_jobs")
+if [[ "$num_jobs" == 0 || "$num_jobs" -gt 1 ]] && [[ -z "$bats_no_parallelize_across_files" ]]; then
+  file_jobs=$num_jobs
+  if [[ "$num_jobs" == 0 ]]; then
+    file_jobs=${#BATS_UNIQUE_TEST_FILENAMES[@]}
+  fi
+  parallel_flags=(--keep-order --jobs "$file_jobs")
   if (( BATS_ABORT_ON_FAILURE )); then
     parallel_flags+=('--halt' 'now,fail=1')
   fi

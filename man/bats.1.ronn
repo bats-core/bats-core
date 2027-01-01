@@ -118,15 +118,15 @@ OPTIONS
   * `-h`, `--help`:
     Display this help message
   * `-j`, `--jobs <jobs>`:
-    Number of parallel jobs (requires GNU parallel)
+    Number of parallel jobs, or 0 for unlimited (requires GNU parallel)
   * `--negative-filter <regex>`:
     Only run tests that do not match the regular expression
   * `--no-tempdir-cleanup`:
     Preserve test output temporary directory
   * `--no-parallelize-across-files`:
-    Serialize test file execution instead of running them in parallel (requires --jobs >1)
+    Serialize test file execution instead of running them in parallel (requires --jobs 0 or >1)
   * `--no-parallelize-within-files`:
-    Serialize test execution within files instead of running them in parallel (requires --jobs >1)
+    Serialize test execution within files instead of running them in parallel (requires --jobs 0 or >1)
   * `--parallel-binary-name <name>`:
     Name of parallel binary
   * `--report-formatter <type>`:
