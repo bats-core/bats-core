@@ -60,6 +60,7 @@ check_parallel_tests() { # <expected maximum parallelity>
 }
 
 @test "--jobs 0 allows tests in one file to overlap" {
+  # shellcheck disable=SC2031,SC2030
   export FILE_MARKER="$BATS_TEST_TMPDIR/marker" PARALLELITY=2
   reentrant_run -0 bats --jobs 0 --no-parallelize-across-files --filter 'slow test [12]' "$FIXTURE_ROOT/parallel.bats"
 
@@ -69,6 +70,7 @@ check_parallel_tests() { # <expected maximum parallelity>
 
 @test "-j 0 allows two files to overlap" {
   unset BATS_NO_PARALLELIZE_ACROSS_FILES
+  # shellcheck disable=SC2031,SC2030
   export FILE_MARKER="$BATS_TEST_TMPDIR/marker" PARALLELITY=2
   reentrant_run -0 bats -j 0 --no-parallelize-within-files --filter 'slow test 1' "$FIXTURE_ROOT"/suite/parallel{1,2}.bats
 
