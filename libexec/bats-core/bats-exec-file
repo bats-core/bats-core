@@ -321,7 +321,7 @@ bats_run_tests() {
     exit 0
   fi
 
-  if [[ "$num_jobs" -lt 1 ]]; then
+  if [[ "$num_jobs" != 0 && "$num_jobs" -lt 1 ]]; then
     printf 'Invalid number of jobs: %s\n' "$num_jobs" >&2
     exit 1
   fi
