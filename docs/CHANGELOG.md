@@ -29,6 +29,7 @@ The format is based on [Keep a Changelog][kac] and this project adheres to
 * normalize BATS_LIB_PATH from PowerShell on Windows (#1258)
 * pretty formatter colored the summary green when tests timed out or did not run (#538, #1263)
 * make LICENSE.md machine-parsable (#1262)
+* remove dead links from the tables of contents in the README and CONTRIBUTING (#1347)
 * preserve semaphore wrapper exit status (#1271)
 * protect Bats-owned execution variables (#1269)
 * fix missing newlines in `$BATS_TMPDIR`-error handling checks at startup (#1194)
