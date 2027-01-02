@@ -401,6 +401,54 @@ setup() {
   [[ "${lines[3]}" =~ $regex ]]
 }
 
+@test "timing falls back to gdate when date lacks nanoseconds (issue #613)" {
+  local mock_bin="$BATS_TEST_TMPDIR/bin"
+  local unset_epoch_file="$BATS_TEST_TMPDIR/unset_epoch.bash"
+  local gdate_count_file="$BATS_TEST_TMPDIR/gdate_calls"
+  local real_date
+  real_date=$(command -v date)
+  mkdir -p "$mock_bin"
+
+  if [[ -n "${BASH_ENV-}" && -f "$BASH_ENV" ]]; then
+    cat "$BASH_ENV" >"$unset_epoch_file"
+  fi
+  printf 'unset EPOCHREALTIME\n' >>"$unset_epoch_file"
+
+  printf '%s\n' \
+    '#!/usr/bin/env bash' \
+    'case "${1-}" in' \
+    '+%s%N) printf "1700000000N\n" ;;' \
+    '+%s) printf "1700000000\n" ;;' \
+    "*) exec \"$real_date\" \"\$@\" ;;" \
+    'esac' >"$mock_bin/date"
+  chmod +x "$mock_bin/date"
+
+  printf '%s\n' \
+    '#!/usr/bin/env bash' \
+    'count=0' \
+    "if [[ -f \"$gdate_count_file\" ]]; then" \
+    "  read -r count <\"$gdate_count_file\"" \
+    'fi' \
+    'count=$((count + 1))' \
+    "printf '%d\n' \"\$count\" >|\"$gdate_count_file\"" \
+    'if [[ "$count" -eq 1 ]]; then' \
+    '  printf "1700000000100000000\n"' \
+    'else' \
+    '  printf "1700000000250000000\n"' \
+    'fi' >"$mock_bin/gdate"
+  chmod +x "$mock_bin/gdate"
+
+  reentrant_run -0 env PATH="$mock_bin:$PATH" BASH_ENV="$unset_epoch_file" \
+    "$BATS_ROOT/bin/bats" -T "$FIXTURE_ROOT/passing.bats"
+  [ "${lines[1]}" = 'ok 1 a passing test in 150ms' ]
+
+  # Also verify fallback to date +%s when gdate is absent
+  rm "$mock_bin/gdate"
+  reentrant_run -0 env PATH="$mock_bin:$PATH" BASH_ENV="$unset_epoch_file" \
+    "$BATS_ROOT/bin/bats" -T "$FIXTURE_ROOT/passing.bats"
+  [ "${lines[1]}" = 'ok 1 a passing test in 0ms' ]
+}
+
 @test "single-line tests" {
   reentrant_run bats "$FIXTURE_ROOT/single_line_no_shellcheck.bats"
   [ $status -eq 1 ]
