@@ -37,8 +37,6 @@ To see all labels and their meanings, [check this wiki page][labelswiki].
       * [Conditionals and loops](#conditionals-and-loops)
       * [Generating output](#generating-output)
       * [Signal names](#signal-names)
-      * [Gotchas](#gotchas)
-  * [Open Source License](#open-source-license)
   * [Credits](#credits)
 
 ## Quick links
