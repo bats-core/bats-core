@@ -1229,6 +1229,14 @@ END_OF_ERR_MSG
   [ "$(find "$OUTPUT_DIR" -type f | wc -l)" -eq 3 ]
 }
 
+@test "--gather-test-outputs-in: failing to save a log does not skip the retry" {
+  export GATHER_DIR="$BATS_TEST_TMPDIR/logs"
+  reentrant_run -0 bats --tap --gather-test-outputs-in "$GATHER_DIR" "$FIXTURE_ROOT/gather_output_unwritable_retry.bats"
+  [ "${lines[0]}" == 1..1 ]
+  [[ "$output" == *'ok 1 retry after the output directory became unwritable'* ]]
+  [[ "$output" == *'bats warning: could not save test output'* ]]
+}
+
 @test "--gather-test-outputs-in allows directory to exist (only if empty)" {
   local OUTPUT_DIR="$BATS_TEST_TMPDIR/logs"
   bats_require_minimum_version 1.5.0
